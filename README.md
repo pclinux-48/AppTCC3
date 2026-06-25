@@ -1,4 +1,4 @@
-# Projeto de TCC - Catalogo Dinamico com Busca e Gerenciamento de Estado
+# Projeto de TCC - Formulario React com Comunicacao entre Componentes
 
 ## Tema do TCC
 
@@ -6,20 +6,20 @@
 
 ## Sobre o projeto
 
-Este projeto foi atualizado como atividade pratica da disciplina, com foco na criacao de um catalogo interativo em React, usando TypeScript, JSX, Bootstrap e gerenciamento de estado com `useState`.
+Este projeto foi atualizado como atividade pratica da disciplina, com foco na criacao de um formulario funcional em React, usando TypeScript, JSX, Bootstrap, gerenciamento de estado com `useState` e comunicacao entre componentes por callback.
 
-A aplicacao apresenta uma interface inspirada no tema do TCC e demonstra uma funcionalidade central do sistema: um inventario dinamico de sensores, cameras, alarmes e gateways para monitoramento residencial.
+A aplicacao apresenta uma interface inspirada no tema do TCC e demonstra uma funcionalidade central do sistema: o registro de ocorrencias de sensores e dispositivos de uma residencia inteligente, com envio dos dados do formulario para o componente pai.
 
 ## Objetivo da atividade
 
 Atender aos requisitos solicitados no enunciado:
 
 - usar React com TypeScript;
-- renderizar dinamicamente uma lista com `map()`;
-- utilizar `key` unica e estavel para cada item;
-- aplicar `useState` para gerenciar os itens e o termo de busca;
-- permitir busca em tempo real;
-- permitir a adicao de novos itens ao catalogo;
+- aplicar `useState` para controlar cada campo do formulario;
+- usar `onSubmit` para capturar o envio;
+- enviar os dados para o componente pai por callback via props;
+- tipar os dados e props com interfaces TypeScript;
+- aplicar `useEffect` para comportamento reativo e simulacao de carregamento;
 - manter a interface alinhada ao contexto do TCC com Bootstrap.
 
 ## O que foi desenvolvido
@@ -27,46 +27,50 @@ Atender aos requisitos solicitados no enunciado:
 O projeto atual contem:
 
 - uma pagina principal em React com layout responsivo;
-- um catalogo dinamico de dispositivos de monitoramento;
-- um formulario para adicionar novos itens ao inventario;
-- busca em tempo real por nome, categoria, localizacao ou status;
-- renderizacao de lista com `map()` e `key` unica;
+- um formulario de ocorrencia do sistema de monitoramento;
+- campos controlados para nome do responsavel, dispositivo, localizacao, prioridade e observacoes;
+- envio de dados para o componente pai com callback tipada;
+- exibicao, no `App`, do ultimo relatorio recebido e do historico recente;
+- simulacao de preenchimento inicial e atualizacao do titulo da aba com `useEffect`;
 - alternancia entre tema claro e escuro;
 - exibicao da data atual formatada;
 - calculo dos dias restantes ate a entrega prevista do TCC;
 - rodape com identificacao do aluno.
 
-## Catalogo principal
+## Objetivo do formulario
 
-O componente principal desta atividade e o `MonitoringCatalog`, pensado para representar o inventario de equipamentos do sistema de monitoramento residencial.
+O formulario principal foi pensado para representar o registro de ocorrencias ou observacoes sobre sensores e dispositivos do sistema de monitoramento residencial do TCC.
 
-Esse catalogo trabalha com itens tipados contendo:
+Dentro do contexto do projeto, ele permite simular:
 
-- identificador unico;
-- nome do equipamento;
-- categoria;
-- localizacao;
-- status.
+- o relato de falhas ou eventos dos dispositivos;
+- a coleta de informacoes relevantes do ambiente monitorado;
+- o envio desses dados para o painel principal do sistema.
 
-### Comportamentos implementados
+## Como o controle de estado e o envio foram implementados
 
-- o catalogo inicia com 4 itens relevantes ao tema do TCC;
-- a lista e renderizada dinamicamente com `map()`;
-- a busca filtra os itens em tempo real enquanto o usuario digita;
-- novos itens podem ser adicionados pelo formulario;
-- a interface atualiza imediatamente apos qualquer mudanca de estado.
+- Cada campo do formulario e controlado com `useState` dentro do componente `IncidentReportForm`.
+- O envio e tratado por `onSubmit`, que monta um objeto tipado com os dados informados.
+- Esse objeto e enviado ao `App` por meio da prop `onSubmitReport`.
+- O componente pai recebe o relatorio, atualiza o estado com `setSubmittedReports` e renderiza os dados recebidos.
 
-## Funcionalidades implementadas
+## Como usei props, useEffect e Bootstrap
 
 Foram aplicados conceitos praticos com React e TypeScript:
 
-- `useState` para itens do catalogo, termo de busca, formulario, tema e data atual;
+- `props` para passar a callback do `App` para o formulario;
+- `useEffect` no formulario para simular o carregamento de dados iniciais;
+- `useEffect` no formulario para atualizar o titulo da aba com base no nome digitado;
+- `useState` para formulario, tema, data atual e lista de relatorios enviados;
 - `useEffect` para atualizar a data e persistir o tema;
-- `useMemo` para filtrar os itens encontrados e tambem os cards de apoio;
+- `useMemo` para filtrar os cards de apoio;
 - `calculateRemainingDays()` para calcular os dias restantes ate a data final;
 - `formatFullDate()` para exibir a data atual formatada;
-- renderizacao condicional para estado vazio da busca;
-- renderizacao dinamica com `map()` no catalogo e nos cards de referencia.
+- Bootstrap com classes como `form-control`, `form-select`, `card`, `row`, `col`, `btn` e `alert`.
+
+## Proximo passo ou melhoria futura
+
+Uma evolucao natural seria conectar esse formulario a uma API real para salvar os relatorios em banco de dados, validar os campos com mensagens mais detalhadas e permitir filtro ou busca no historico de ocorrencias.
 
 ## Tecnologias utilizadas
 
@@ -125,7 +129,8 @@ Principais arquivos:
 - `index.html`: estrutura base da aplicacao;
 - `src/main.tsx`: ponto de entrada com `ReactDOM.createRoot`;
 - `src/App.tsx`: estrutura principal da pagina em React;
-- `src/components/MonitoringCatalog.tsx`: catalogo dinamico com busca e adicao de itens;
+- `src/components/IncidentReportForm.tsx`: formulario controlado com callback para o componente pai;
+- `src/components/MonitoringCatalog.tsx`: catalogo dinamico mantido como funcionalidade complementar;
 - `src/components/TccFeatureCard.tsx`: componente reutilizavel com props tipadas;
 - `src/style.css`: estilos personalizados;
 - `src/assets/tcc-smart-home.svg`: imagem principal da interface;
@@ -144,4 +149,5 @@ O projeto foi validado com:
 - **Paulo Cesar Pereira**
 - **Pos-graduando em Desenvolvimento Web & Mobile**
 - GitHub: [pclinux-48](https://github.com/pclinux-48)
+- Codigo-fonte no GitHub: [https://github.com/pclinux-48](https://github.com/pclinux-48)
 - LinkedIn: [paulocesarper](https://www.linkedin.com/in/paulocesarper/)

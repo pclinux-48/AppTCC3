@@ -110,6 +110,22 @@ body {
   box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.28);
 }
 
+.form-helper-alert {
+  max-width: 24rem;
+}
+
+.report-summary-box,
+.report-history-item {
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+[data-bs-theme='dark'] .report-summary-box,
+[data-bs-theme='dark'] .report-history-item {
+  background-color: rgba(30, 41, 59, 0.82);
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
 footer p,
 footer a {
   font-size: 0.98rem;

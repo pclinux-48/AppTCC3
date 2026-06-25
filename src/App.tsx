@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import heroIllustration from './assets/tcc-smart-home.svg'
+import { IncidentReportForm, type IncidentReportFormData } from './components/IncidentReportForm'
 import { MonitoringCatalog, type MonitoringItem } from './components/MonitoringCatalog'
 import { TccFeatureCard } from './components/TccFeatureCard'
 
@@ -143,6 +144,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<FeatureCategory>('todos')
   const [theme, setTheme] = useState<ThemeMode>('light')
   const [currentDate, setCurrentDate] = useState(() => new Date())
+  const [submittedReports, setSubmittedReports] = useState<IncidentReportFormData[]>([])
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('tcc-theme')
@@ -172,6 +174,11 @@ export default function App() {
   }, [selectedCategory])
 
   const remainingDays = calculateRemainingDays(tccDeliveryDate, currentDate)
+  const latestReport = submittedReports[0] ?? null
+
+  function handleIncidentReportSubmit(report: IncidentReportFormData) {
+    setSubmittedReports((currentReports) => [report, ...currentReports])
+  }
 
   return (
     <>
@@ -200,6 +207,11 @@ export default function App() {
                 </a>
               </li>
               <li className="nav-item">
+                <a className="nav-link" href="#formulario">
+                  Formulário
+                </a>
+              </li>
+              <li className="nav-item">
                 <a className="nav-link" href="#catalogo">
                   Catálogo
                 </a>
@@ -219,16 +231,16 @@ export default function App() {
           <div className="container py-4">
             <div className="row align-items-center g-5">
               <div className="col-lg-6">
-                <span className="badge text-bg-primary mb-3">Catálogo dinâmico com React, TypeScript e Bootstrap</span>
-                <h1 className="display-5 fw-bold mb-3">Inventário interativo para o sistema de monitoramento do TCC</h1>
+                <span className="badge text-bg-primary mb-3">Formulário React com comunicação entre componentes</span>
+                <h1 className="display-5 fw-bold mb-3">Registro de ocorrências do sistema de monitoramento do TCC</h1>
                 <p className="lead text-secondary mb-4">
-                  Esta versão do projeto simula o gerenciamento de sensores e equipamentos da residência inteligente,
-                  com busca em tempo real, atualização de estado e cadastro dinâmico de novos itens.
+                  Esta versão do projeto simula o envio de ocorrências de sensores e dispositivos para o painel
+                  principal, usando formulário controlado, callback via props e reação da interface ao envio dos dados.
                 </p>
 
                 <div className="d-flex flex-wrap gap-3 mb-4">
-                  <a className="btn btn-primary btn-lg" href="#catalogo">
-                    Ver catálogo
+                  <a className="btn btn-primary btn-lg" href="#formulario">
+                    Ver formulário
                   </a>
                   <button
                     id="theme-toggle"
@@ -277,12 +289,12 @@ export default function App() {
                   <div className="card-body p-4 p-lg-5">
                     <h2 className="h1 mb-3">Sobre a atividade</h2>
                     <p className="text-secondary mb-3">
-                      A interface agora evolui de uma tela estática para um catálogo interativo de dispositivos de
-                      monitoramento, pensado para representar uma funcionalidade central do TCC.
+                      A interface agora inclui um formulário funcional para registrar ocorrências do sistema de
+                      monitoramento, simulando a coleta de dados de uma operação real do TCC.
                     </p>
                     <p className="text-secondary mb-0">
-                      O usuário pode pesquisar equipamentos em tempo real, visualizar a lista renderizada com `map()`
-                      e adicionar novos itens para simular a operação do sistema.
+                      O formulário envia os dados para o componente pai, que armazena o histórico recebido e exibe os
+                      relatórios mais recentes na própria interface.
                     </p>
                   </div>
                 </div>
@@ -296,8 +308,79 @@ export default function App() {
                       <li className="mb-2">Data atual: {formatFullDate(currentDate)}</li>
                       <li className="mb-2">Curso: Pós-Graduação em Desenvolvimento Web e Mobile</li>
                       <li className="mb-2">Tema: automação residencial com monitoramento e intrusão</li>
-                      <li className="mb-0">Foco: praticar listas dinâmicas, busca e gerenciamento de estado</li>
+                      <li className="mb-0">Foco: praticar formulários controlados, props e reação da interface</li>
                     </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="formulario" className="py-5">
+          <div className="container">
+            <div className="mb-4">
+              <h2 className="h1 mb-2">Formulário de comunicação com o painel</h2>
+              <p className="text-secondary mb-0">
+                O componente abaixo usa `useState` para controlar os campos e envia os dados para o `App` por meio de
+                uma callback tipada via props.
+              </p>
+            </div>
+
+            <div className="row g-4 align-items-stretch">
+              <div className="col-xl-7">
+                <IncidentReportForm onSubmitReport={handleIncidentReportSubmit} />
+              </div>
+
+              <div className="col-xl-5">
+                <div className="card border-0 shadow-sm h-100">
+                  <div className="card-body p-4 p-lg-5">
+                    <h3 className="h4 mb-3">Dados recebidos pelo App</h3>
+                    <p className="text-secondary">
+                      Esta área representa o componente pai reagindo aos dados enviados pelo formulário filho.
+                    </p>
+
+                    {latestReport ? (
+                      <>
+                        <div className="report-summary-box rounded-4 p-3 mb-4">
+                          <p className="text-uppercase small fw-semibold mb-2">Último relatório</p>
+                          <p className="mb-1">
+                            <strong>Responsável:</strong> {latestReport.residentName}
+                          </p>
+                          <p className="mb-1">
+                            <strong>Dispositivo:</strong> {latestReport.deviceType}
+                          </p>
+                          <p className="mb-1">
+                            <strong>Localização:</strong> {latestReport.location}
+                          </p>
+                          <p className="mb-1">
+                            <strong>Prioridade:</strong> {latestReport.priority}
+                          </p>
+                          <p className="mb-0">
+                            <strong>Observações:</strong> {latestReport.notes}
+                          </p>
+                        </div>
+
+                        <h4 className="h6 text-uppercase small fw-semibold mb-3">Histórico de envios</h4>
+                        <div className="d-grid gap-3">
+                          {submittedReports.slice(0, 3).map((report) => (
+                            <div key={report.id} className="border rounded-4 p-3 report-history-item">
+                              <p className="fw-semibold mb-1">{report.residentName}</p>
+                              <p className="small text-secondary mb-1">
+                                {report.deviceType} em {report.location}
+                              </p>
+                              <p className="small mb-0">
+                                Prioridade <strong>{report.priority}</strong>
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="alert alert-secondary mb-0">
+                        Nenhum relatório foi enviado ainda. Use o formulário ao lado para testar a comunicação.
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -426,7 +509,7 @@ export default function App() {
 
       <footer className="py-4 text-bg-dark">
         <div className="container text-center">
-          <p className="mb-1 fw-semibold">Paulo Cesar Pereira</p>
+          <p className="mb-1 fw-semibold">Paulo César Pereira</p>
           <p className="mb-0">Pós-graduando em Desenvolvimento Web & Mobile</p>
         </div>
       </footer>
